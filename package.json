@@ -1,0 +1,20 @@
+{
+  "name": "cats-vs-dogs",
+  "version": "1.0.0",
+  "description": "Cats vs Dogs voting app",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "node --check server.js && node --check db.js && node --check scripts/seed.js && node --check scripts/cleanup.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongodb": "^7.10.0",
+    "prom-client": "^15.1.3"
+  }
+}

@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION}
+    image: ahynie/cats-vs-dogs:${APP_VERSION}
+    ports:
+      - "3000:3000"
+    environment:
+      APP_ENV: compose
+      DB_HOST: mongo
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [catsdogs-net]
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+    networks: [catsdogs-net]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+networks:
+  catsdogs-net:
+    driver: bridge
+
+volumes:
+  mongo-data:

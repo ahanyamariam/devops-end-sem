@@ -1,0 +1,8 @@
+node_modules/
+.env
+.DS_Store
+# real credentials, only the .example files are committed
+k8s/secret.yaml
+helm/secret-values.yaml
+# question paper
+ETE_MCA523-5_DevOps_C2.pdf
