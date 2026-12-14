@@ -16,6 +16,10 @@ test("home page loads", async () => {
   assert.match(await res.text(), /Cats vs Dogs/);
 });
 
+test("home page has the percentage bar", async () => {
+  assert.match(await (await fetch(url)).text(), /id="fill"/);
+});
+
 test("health and ready return 200", async () => {
   assert.equal((await fetch(`${url}/health`)).status, 200);
   assert.equal((await fetch(`${url}/ready`)).status, 200);

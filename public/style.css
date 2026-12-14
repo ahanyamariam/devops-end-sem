@@ -5,4 +5,6 @@ button { flex: 1; padding: 24px; font-size: 18px; border: 1px solid #ccc; border
 button:hover { border-color: #555; }
 button b { display: block; font-size: 32px; margin-top: 8px; }
 .pic { display: block; font-size: 64px; }
+.bar { height: 16px; margin-top: 24px; border-radius: 8px; background: #4a7fd4; overflow: hidden; }
+#fill { height: 100%; width: 50%; background: #e8873a; }
 #info { color: #666; font-size: 14px; }
