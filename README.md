@@ -43,6 +43,6 @@ helm upgrade demo helm/cats-vs-dogs -n catsdogs-helm -f helm/secret-values.yaml 
 
 ## What I observed while monitoring
 
-**High traffic:** with about 540 requests per second all 4 pods went above 90% of their CPU limit and HighCPU fired. Memory stayed near 40 MB and no request failed, so CPU is the limit here.
+**High traffic:** with about 540 requests per second all 4 pods went above 90% of their CPU limit and HighCPU fired. Memory stayed near 40 MB and Prometheus only showed 200 responses at the peak, so CPU is the limit here.
 
 **Database down:** when MongoDB was stopped the app pods kept running but failed the readiness check, so available pods went from 4 to 0 and AppUnavailable fired after 30 seconds. When MongoDB came back the pods recovered on their own and the votes were still there.
