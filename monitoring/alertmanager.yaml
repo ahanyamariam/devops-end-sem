@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alertmanager
+  template:
+    metadata:
+      labels:
+        app: alertmanager
+    spec:
+      containers:
+        - name: alertmanager
+          image: prom/alertmanager:v0.28.1
+          args:
+            - --config.file=/etc/alertmanager/alertmanager.yml
+          ports:
+            - containerPort: 9093
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: 9093
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          volumeMounts:
+            - name: alertmanager-config
+              mountPath: /etc/alertmanager
+      volumes:
+        - name: alertmanager-config
+          configMap:
+            name: alertmanager-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager
+spec:
+  type: LoadBalancer
+  selector:
+    app: alertmanager
+  ports:
+    - port: 9093
+      targetPort: 9093
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ops-webhook
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ops-webhook
+  template:
+    metadata:
+      labels:
+        app: ops-webhook
+    spec:
+      containers:
+        - name: ops-webhook
+          image: node:22-alpine
+          command: ["node", "/app/webhook.js"]
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 96Mi
+          volumeMounts:
+            - name: ops-webhook
+              mountPath: /app
+      volumes:
+        - name: ops-webhook
+          configMap:
+            name: ops-webhook
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ops-webhook
+spec:
+  selector:
+    app: ops-webhook
+  ports:
+    - port: 8080
+      targetPort: 8080

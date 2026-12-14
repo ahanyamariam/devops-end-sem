@@ -1,0 +1,84 @@
+# GitHub Actions runner inside the cluster, so the deploy job can reach it.
+# It can only update deployments in the catsdogs namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ci-runner
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: ci-runner
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: catsdogs
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [cats-vs-dogs]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer
+  namespace: catsdogs
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: deployer
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: ci-runner
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: runner
+  namespace: ci-runner
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: runner
+  template:
+    metadata:
+      labels:
+        app: runner
+    spec:
+      serviceAccountName: deployer
+      containers:
+        - name: runner
+          image: ghcr.io/actions/actions-runner:latest
+          command: ["bash", "-c"]
+          args:
+            - |
+              ./config.sh --unattended --replace --name cluster-runner --labels catsdogs \
+                --url "$REPO_URL" --token "$RUNNER_TOKEN"
+              unset RUNNER_TOKEN
+              exec ./run.sh
+          env:
+            - name: REPO_URL
+              value: https://github.com/ahanyamariam/devops-end-sem
+            - name: RUNNER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: runner-token
+                  key: token
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi

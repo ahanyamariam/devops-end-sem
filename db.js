@@ -20,12 +20,24 @@ function connect() {
 }
 
 function mongoStore() {
-  const client = connect();
-  const votes = client.db(DB_NAME).collection("votes");
+  let client;
+
+  // a client whose first connection failed cannot be reused, so drop it and try again next time
+  async function db() {
+    client ||= connect().connect();
+    try {
+      return (await client).db(DB_NAME);
+    } catch (err) {
+      client = undefined;
+      throw err;
+    }
+  }
+
+  const votes = async () => (await db()).collection("votes");
   return {
-    add: (animal) => votes.insertOne({ animal, at: new Date() }),
-    count: (animal) => votes.countDocuments({ animal }),
-    ping: () => client.db("admin").command({ ping: 1 }),
+    add: async (animal) => (await votes()).insertOne({ animal, at: new Date() }),
+    count: async (animal) => (await votes()).countDocuments({ animal }),
+    ping: async () => (await db()).command({ ping: 1 }),
   };
 }
 

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: catsdogs
+data:
+  APP_TITLE: "Cats vs Dogs"
+  APP_ENV: "kubernetes"
+  DB_HOST: "mongo"
+  DB_NAME: "catsdogs"
+  RETENTION_DAYS: "30"

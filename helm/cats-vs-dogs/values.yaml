@@ -1,0 +1,27 @@
+replicaCount: 2
+
+image:
+  repository: ahynie/cats-vs-dogs
+  tag: "2.1"
+
+service:
+  type: LoadBalancer
+  port: 8082
+
+config:
+  title: "Cats vs Dogs"
+  env: "helm"
+  dbName: "catsdogs"
+
+# real values come from helm/secret-values.yaml, which is not committed
+db:
+  user: ""
+  password: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: load-test
+  namespace: catsdogs
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: load
+          image: node:22-alpine
+          command: ["node", "-e"]
+          args:
+            - |
+              const end = Date.now() + 4 * 60 * 1000;
+              let sent = 0;
+              async function user() {
+                while (Date.now() < end) {
+                  await fetch("http://cats-vs-dogs:8081/api/votes", { headers: { connection: "close" } })
+                    .then((r) => r.text()).catch(() => {});
+                  sent++;
+                }
+              }
+              Promise.all(Array.from({ length: 80 }, user)).then(() => console.log(`${sent} requests sent`));

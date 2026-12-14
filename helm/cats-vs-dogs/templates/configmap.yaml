@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  APP_TITLE: {{ .Values.config.title | quote }}
+  APP_ENV: {{ .Values.config.env | quote }}
+  DB_HOST: {{ .Release.Name }}-mongo
+  DB_NAME: {{ .Values.config.dbName | quote }}
